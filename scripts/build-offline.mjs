@@ -55,3 +55,8 @@ show("index");
 const paths=["index.html","example.html","categories.html","choice.html","navigation.css"];
 const sources=Object.fromEntries(paths.map(p=>[p,readFileSync(new URL("../"+p,import.meta.url),"utf8")]));
 writeFileSync(new URL("../offline.html",import.meta.url),build(sources));
+
+const performerTopics=JSON.parse(sources["choice.html"].match(/const topics = (\{[\s\S]*?\});\s*const query =/)[1]);
+const template=readFileSync(new URL("./performer.template.html",import.meta.url),"utf8");
+if(template.split("__TOPICS_JSON__").length!==2)throw Error("Invalid performer template");
+writeFileSync(new URL("../performer.html",import.meta.url),template.replace("__TOPICS_JSON__",()=>JSON.stringify(performerTopics,null,2).replace(/</g,"\\u003c")));
