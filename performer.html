@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お世話様ですって言うゲーム｜演者用</title>
+<style>
+:root{color-scheme:dark;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;background:#101318;color:#f2f3f5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh}
+[hidden]{display:none!important}
+.screen{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:48px 24px 80px}
+.selection{width:min(780px,100%);text-align:center}
+h1{font-size:clamp(18px,2.6vw,28px);font-weight:700;color:#aeb6c3;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.tile{background:#202630;border:1px solid #48505c;border-radius:12px;min-height:clamp(74px,14vh,125px);font-size:clamp(32px,6vw,60px);font-weight:800}
+.tile:hover,.back:hover{background:#303846}
+button:focus-visible{outline:3px solid #dce4f2;outline-offset:4px}
+.topic{position:fixed;top:18px;left:24px;color:#aeb6c3;font-size:18px;font-weight:700}
+.prompts{width:min(850px,100%);display:grid;gap:12px}
+.prompt{display:grid;grid-template-columns:1.4em minmax(0,1fr);align-items:baseline;gap:.55em;font-size:clamp(23px,3.6vw,43px);line-height:1.42;font-weight:700;overflow-wrap:anywhere;line-break:strict}
+.label{font-weight:900;text-align:center}
+.red{color:#ff8d96}.blue{color:#8cbcff}
+.back{position:fixed;left:clamp(16px,2.3vw,38px);bottom:max(16px,env(safe-area-inset-bottom,0px));border:1px solid #59616d;border-radius:100px;background:#202630;padding:10px 18px;font-size:15px;min-height:44px}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.screen{padding:48px 16px 80px}.prompt{font-size:clamp(19px,5vw,25px)}.prompts{gap:10px}}
+</style>
+</head>
+<body>
+<main id="select" class="screen"><div class="selection"><h1>演者用｜テーマ選択</h1><div class="grid" id="grid"></div></div></main>
+<main id="display" class="screen" hidden>
+<div class="topic" id="topic"></div>
+<div class="prompts">
+<div class="prompt"><span class="label red">赤</span><span id="red"></span></div>
+<div class="prompt"><span class="label blue">青</span><span id="blue"></span></div>
+</div>
+<button class="back" id="back" type="button">← 戻る</button>
+</main>
+<script>
+"use strict";
+const topics = {
+  "熱": {
+    "red": "激熱のたこ焼きを口に入れているときの「お世話様です」",
+    "blue": "激熱の小籠包を口に入れているときの「お世話様です」"
+  },
+  "可": {
+    "red": "小さな子どもが言うかわいい「お世話様です」",
+    "blue": "自分を子どもみたいにかわいいと思い込んでいる大人の「お世話様です」"
+  },
+  "痛": {
+    "red": "舌を思いっきり噛んだ直後の「お世話様です」",
+    "blue": "足の小指をタンスの角にぶつけた直後の「お世話様です」"
+  },
+  "格": {
+    "red": "カッコいいイケメンボイスの「お世話様です」",
+    "blue": "自分大好きナルシストの「お世話様です」"
+  },
+  "困": {
+    "red": "愛想笑いしながらも今すぐトイレに行きたいのを我慢している「お世話様です」",
+    "blue": "「この間はどうも」と話しかけてくる相手が誰だか全く思い出せないまま返す「お世話様です」"
+  },
+  "秘": {
+    "red": "背中に銃口を当てられ「普段どおりに振るまえ」と脅されているときの「お世話様です」",
+    "blue": "まだ見られてはいけないサプライズプレゼントを背中に隠しているときの「お世話様です」"
+  },
+  "焦": {
+    "red": "目覚めたとき寝坊で大遅刻していることに気付き、上司から電話がかかってきたときの「お世話様です」",
+    "blue": "もう帰る気満々で勢いよく立ちあがった瞬間に上司に呼び止められたときの「お世話様です」"
+  },
+  "達": {
+    "red": "今年度売上27ペソ達成に向けて気合いを入れていくぞ、の「お世話様です」",
+    "blue": "今年度売上27億円達成に向けて気合いを入れていくぞ、の「お世話様です」"
+  }
+};
+const byId=id=>document.getElementById(id);
+const selection=byId("select"), display=byId("display"), grid=byId("grid");
+let previous=null;
+function promptText(value){return value.replace(/「お世話様です」$/,"").trim();}
+function show(topic){
+ if(!Object.prototype.hasOwnProperty.call(topics,topic))return;
+ byId("topic").textContent="「"+topic+"」";
+ byId("red").textContent=promptText(topics[topic].red);
+ byId("blue").textContent=promptText(topics[topic].blue);
+ selection.hidden=true;display.hidden=false;window.scrollTo(0,0);
+}
+for(const topic of Object.keys(topics)){
+ const button=document.createElement("button");
+ button.type="button";button.className="tile";button.textContent=topic;
+ button.setAttribute("aria-label","「"+topic+"」のお題を表示");
+ button.addEventListener("click",()=>{previous=button;show(topic);});
+ grid.appendChild(button);
+}
+byId("back").addEventListener("click",()=>{display.hidden=true;selection.hidden=false;window.scrollTo(0,0);previous?.focus({preventScroll:true});});
+</script>
+</body>
+</html>
