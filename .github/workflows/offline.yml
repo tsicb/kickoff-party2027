@@ -9,6 +9,7 @@ on:
       - 'choice.html'
       - 'navigation.css'
       - 'scripts/build-offline.mjs'
+      - 'scripts/performer.template.html'
       - '.github/workflows/offline.yml'
   workflow_dispatch:
 permissions:
@@ -30,12 +31,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: kickoff-party-offline
-          path: offline.html
+          path: |
+            offline.html
+            performer.html
       - name: Commit generated file
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add offline.html
+          git add offline.html performer.html
           if ! git diff --cached --quiet; then
             git commit -m "Regenerate offline game"
             git push
